@@ -1,0 +1,11 @@
+# Backend
+seims-backend/target/
+
+# Frontend
+seims-frontend/node_modules/
+seims-frontend/dist/
+seims-frontend/.env
+
+# OS
+.DS_Store
+Thumbs.db

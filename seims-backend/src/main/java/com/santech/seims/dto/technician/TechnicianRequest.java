@@ -1,0 +1,24 @@
+package com.santech.seims.dto.technician;
+
+import com.santech.seims.entity.Technician.TechnicianStatus;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import lombok.Data;
+
+@Data
+public class TechnicianRequest {
+
+    @NotBlank(message = "First name is required")
+    private String firstName;
+
+    @NotBlank(message = "Last name is required")
+    private String lastName;
+
+    @NotBlank(message = "Email is required")
+    @Email(message = "Email must be valid")
+    private String email;
+
+    private String phone;
+    private String specialization;
+    private TechnicianStatus status;
+}

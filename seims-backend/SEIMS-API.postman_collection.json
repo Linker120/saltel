@@ -1,0 +1,775 @@
+{
+  "info": {
+    "name": "SEIMS Backend API",
+    "_postman_id": "seims-backend-collection",
+    "description": "Smart Equipment & Infrastructure Management System — Full API Collection\n\nBase URL variable: {{baseUrl}} = http://localhost:8080\n\nImport order for testing:\n1. Equipment Categories\n2. Locations\n3. Equipment\n4. Technicians\n5. IoT Devices\n6. Sensors\n7. Sensor Readings\n8. Maintenance\n9. Incidents\n10. Alerts",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+
+    {
+      "name": "🔐 Auth",
+      "description": "Register and login. Copy the token from the response and set it as a Bearer token on requests.",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"email\": \"admin@santech.com\",\n  \"password\": \"admin123\",\n  \"role\": \"ADMIN\"\n}"
+            },
+            "description": "Creates a new user account. Role options: USER | ADMIN | TECHNICIAN\nReturns a JWT token — copy it for authenticated requests."
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "description": "Returns a JWT token. Copy the token value and add it as:\nAuthorization: Bearer <token>"
+          }
+        },
+        {
+          "name": "Register - Duplicate Username (409)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"email\": \"other@santech.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "description": "Should return 409 Conflict — username already taken"
+          }
+        },
+        {
+          "name": "Register - Weak Password (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"newuser\",\n  \"email\": \"new@santech.com\",\n  \"password\": \"123\"\n}"
+            },
+            "description": "Should return 400 — password must be at least 6 characters"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Equipment Categories",
+      "description": "Manage equipment categories (lookup table)",
+      "item": [
+        {
+          "name": "Get All Categories",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/equipment-categories",
+            "description": "Returns a list of all equipment categories"
+          }
+        },
+        {
+          "name": "Get Category by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/equipment-categories/1",
+            "description": "Returns a single category by ID"
+          }
+        },
+        {
+          "name": "Create Category",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/equipment-categories",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"HVAC\",\n  \"description\": \"Heating, Ventilation and Air Conditioning equipment\"\n}"
+            },
+            "description": "Creates a new equipment category. Name must be unique."
+          }
+        },
+        {
+          "name": "Update Category",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/equipment-categories/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"HVAC Systems\",\n  \"description\": \"Updated description for HVAC equipment\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Category",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/equipment-categories/1",
+            "description": "Deletes category by ID. Returns 204 No Content."
+          }
+        },
+        {
+          "name": "Create Category - Validation Error",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/equipment-categories",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"description\": \"Missing name should trigger validation error\"\n}"
+            },
+            "description": "Should return 400 with field validation errors"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Locations",
+      "description": "Manage physical locations of equipment",
+      "item": [
+        {
+          "name": "Get All Locations",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/locations"
+          }
+        },
+        {
+          "name": "Get Location by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/locations/1"
+          }
+        },
+        {
+          "name": "Create Location",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/locations",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Server Room A\",\n  \"building\": \"Building 1\",\n  \"floor\": \"2\",\n  \"room\": \"Room 201\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Location",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/locations/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Server Room A - Updated\",\n  \"building\": \"Building 1\",\n  \"floor\": \"3\",\n  \"room\": \"Room 301\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Location",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/locations/1"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Equipment",
+      "description": "Manage physical equipment assets",
+      "item": [
+        {
+          "name": "Get All Equipment",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/equipment"
+          }
+        },
+        {
+          "name": "Get Equipment by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/equipment/1"
+          }
+        },
+        {
+          "name": "Create Equipment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/equipment",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Air Compressor Unit 1\",\n  \"serialNumber\": \"AC-2024-001\",\n  \"status\": \"ACTIVE\",\n  \"categoryId\": 1,\n  \"locationId\": 1\n}"
+            },
+            "description": "status options: ACTIVE | INACTIVE | UNDER_MAINTENANCE | DECOMMISSIONED"
+          }
+        },
+        {
+          "name": "Update Equipment",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/equipment/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Air Compressor Unit 1\",\n  \"serialNumber\": \"AC-2024-001\",\n  \"status\": \"UNDER_MAINTENANCE\",\n  \"categoryId\": 1,\n  \"locationId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Equipment",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/equipment/1"
+          }
+        },
+        {
+          "name": "Create Equipment - No Name (Validation)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/equipment",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serialNumber\": \"AC-2024-001\",\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "description": "Should return 400 - name is required"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Technicians",
+      "description": "Manage technician staff",
+      "item": [
+        {
+          "name": "Get All Technicians",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/technicians"
+          }
+        },
+        {
+          "name": "Get Technician by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/technicians/1"
+          }
+        },
+        {
+          "name": "Create Technician",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/technicians",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"john.doe@santech.com\",\n  \"phone\": \"+250788000001\",\n  \"specialization\": \"Electrical Systems\",\n  \"status\": \"AVAILABLE\"\n}"
+            },
+            "description": "status options: AVAILABLE | BUSY | OFF_DUTY"
+          }
+        },
+        {
+          "name": "Update Technician",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/technicians/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"John\",\n  \"lastName\": \"Doe\",\n  \"email\": \"john.doe@santech.com\",\n  \"phone\": \"+250788000001\",\n  \"specialization\": \"Mechanical Systems\",\n  \"status\": \"BUSY\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Technician",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/technicians/1"
+          }
+        },
+        {
+          "name": "Get Maintenance by Technician",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/technicians/1/maintenance",
+            "description": "Returns all maintenance records assigned to this technician"
+          }
+        },
+        {
+          "name": "Create Technician - Invalid Email",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/technicians",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstName\": \"Jane\",\n  \"lastName\": \"Smith\",\n  \"email\": \"not-an-email\",\n  \"phone\": \"+250788000002\"\n}"
+            },
+            "description": "Should return 400 - invalid email format"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "IoT Devices",
+      "description": "Manage IoT devices attached to equipment",
+      "item": [
+        {
+          "name": "Get All IoT Devices",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/iot-devices"
+          }
+        },
+        {
+          "name": "Get IoT Device by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/iot-devices/1"
+          }
+        },
+        {
+          "name": "Create IoT Device",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/iot-devices",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceCode\": \"DEV-2024-001\",\n  \"type\": \"Temperature Sensor Gateway\",\n  \"status\": \"ONLINE\",\n  \"equipmentId\": 1\n}"
+            },
+            "description": "status options: ONLINE | OFFLINE | FAULTY"
+          }
+        },
+        {
+          "name": "Update IoT Device",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/iot-devices/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceCode\": \"DEV-2024-001\",\n  \"type\": \"Temperature Sensor Gateway\",\n  \"status\": \"OFFLINE\",\n  \"equipmentId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete IoT Device",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/iot-devices/1"
+          }
+        },
+        {
+          "name": "Get Sensor Readings by Device",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/iot-devices/1/readings",
+            "description": "Returns all sensor readings recorded from this device"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Sensors",
+      "description": "Manage sensors attached to IoT devices",
+      "item": [
+        {
+          "name": "Get All Sensors",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sensors"
+          }
+        },
+        {
+          "name": "Get Sensor by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sensors/1"
+          }
+        },
+        {
+          "name": "Create Sensor",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/sensors",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Temp Sensor A\",\n  \"unit\": \"Celsius\",\n  \"deviceId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Sensor",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/sensors/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Temp Sensor A - Updated\",\n  \"unit\": \"Fahrenheit\",\n  \"deviceId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Sensor",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/sensors/1"
+          }
+        },
+        {
+          "name": "Get Sensors by Device",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sensors/device/1",
+            "description": "Returns all sensors belonging to a specific IoT device"
+          }
+        },
+        {
+          "name": "Get Readings for Sensor",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sensors/1/readings",
+            "description": "Returns all readings recorded by this sensor"
+          }
+        },
+        {
+          "name": "Add Reading to Sensor",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/sensors/1/readings",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": 72.5,\n  \"deviceId\": 1\n}"
+            },
+            "description": "sensorId is taken from the path. deviceId required."
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Sensor Readings",
+      "description": "Standalone CRUD for sensor readings",
+      "item": [
+        {
+          "name": "Get All Readings",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sensor-readings"
+          }
+        },
+        {
+          "name": "Get Reading by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sensor-readings/1"
+          }
+        },
+        {
+          "name": "Create Reading",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/sensor-readings",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"value\": 65.3,\n  \"sensorId\": 1,\n  \"deviceId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Reading",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/sensor-readings/1"
+          }
+        },
+        {
+          "name": "Get Readings by Device",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/sensor-readings/device/1",
+            "description": "Returns all readings from a specific device"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Maintenance",
+      "description": "Manage equipment maintenance schedules",
+      "item": [
+        {
+          "name": "Get All Maintenance",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/maintenance"
+          }
+        },
+        {
+          "name": "Get Maintenance by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/maintenance/1"
+          }
+        },
+        {
+          "name": "Create Maintenance",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/maintenance",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"PREVENTIVE\",\n  \"status\": \"SCHEDULED\",\n  \"scheduledDate\": \"2026-09-01\",\n  \"completedDate\": null,\n  \"notes\": \"Monthly preventive check\",\n  \"equipmentId\": 1,\n  \"technicianId\": 1\n}"
+            },
+            "description": "type: PREVENTIVE | CORRECTIVE | PREDICTIVE\nstatus: SCHEDULED | IN_PROGRESS | COMPLETED | CANCELLED"
+          }
+        },
+        {
+          "name": "Update Maintenance",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/maintenance/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"PREVENTIVE\",\n  \"status\": \"COMPLETED\",\n  \"scheduledDate\": \"2026-09-01\",\n  \"completedDate\": \"2026-09-01\",\n  \"notes\": \"Completed on schedule\",\n  \"equipmentId\": 1,\n  \"technicianId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Maintenance",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/maintenance/1"
+          }
+        },
+        {
+          "name": "Get Maintenance by Equipment",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/maintenance/equipment/1",
+            "description": "Returns all maintenance records for a specific equipment"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Incidents",
+      "description": "Manage equipment incidents and resolutions",
+      "item": [
+        {
+          "name": "Get All Incidents",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/incidents"
+          }
+        },
+        {
+          "name": "Get Incident by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/incidents/1"
+          }
+        },
+        {
+          "name": "Create Incident",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/incidents",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Compressor unit overheating detected\",\n  \"severity\": \"HIGH\",\n  \"status\": \"OPEN\",\n  \"equipmentId\": 1,\n  \"reportedById\": 1\n}"
+            },
+            "description": "severity: LOW | MEDIUM | HIGH | CRITICAL\nstatus: OPEN | IN_PROGRESS | RESOLVED | CLOSED"
+          }
+        },
+        {
+          "name": "Update Incident",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/incidents/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Compressor unit overheating detected\",\n  \"severity\": \"HIGH\",\n  \"status\": \"RESOLVED\",\n  \"resolvedAt\": \"2026-08-25T14:30:00\",\n  \"equipmentId\": 1,\n  \"reportedById\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Incident",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/incidents/1"
+          }
+        },
+        {
+          "name": "Get Incidents by Equipment",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/incidents/equipment/1",
+            "description": "Returns all incidents linked to a specific equipment"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Alerts",
+      "description": "Manage system alerts triggered by equipment or sensors",
+      "item": [
+        {
+          "name": "Get All Alerts",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/alerts"
+          }
+        },
+        {
+          "name": "Get Alert by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/alerts/1"
+          }
+        },
+        {
+          "name": "Create Alert",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/alerts",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"TEMPERATURE_THRESHOLD\",\n  \"message\": \"Temperature exceeded 80°C on compressor unit\",\n  \"severity\": \"CRITICAL\",\n  \"status\": \"ACTIVE\",\n  \"equipmentId\": 1\n}"
+            },
+            "description": "severity: LOW | MEDIUM | HIGH | CRITICAL\nstatus: ACTIVE | ACKNOWLEDGED | RESOLVED"
+          }
+        },
+        {
+          "name": "Update Alert",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/alerts/1",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"TEMPERATURE_THRESHOLD\",\n  \"message\": \"Temperature exceeded 80°C on compressor unit\",\n  \"severity\": \"CRITICAL\",\n  \"status\": \"ACKNOWLEDGED\",\n  \"equipmentId\": 1\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Alert",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/alerts/1"
+          }
+        },
+        {
+          "name": "Acknowledge Alert",
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/api/alerts/1/acknowledge",
+            "description": "Sets alert status to ACKNOWLEDGED and records the timestamp. No body needed."
+          }
+        },
+        {
+          "name": "Get Alerts by Equipment",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/alerts/equipment/1",
+            "description": "Returns all alerts for a specific equipment"
+          }
+        }
+      ]
+    },
+
+    {
+      "name": "Error & Edge Cases",
+      "description": "Test error responses",
+      "item": [
+        {
+          "name": "Get Non-Existent Equipment (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/equipment/99999",
+            "description": "Should return 404 with error message"
+          }
+        },
+        {
+          "name": "Get Non-Existent Alert (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/alerts/99999"
+          }
+        },
+        {
+          "name": "Get Non-Existent Technician (404)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/technicians/99999"
+          }
+        },
+        {
+          "name": "Create Alert - Missing Required Fields (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/alerts",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"TEST\"\n}"
+            },
+            "description": "Should return 400 with field-level validation errors for message, severity, equipmentId"
+          }
+        },
+        {
+          "name": "Create Incident - Missing Required Fields (400)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/incidents",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "description": "Should return 400 with errors for description, severity, equipmentId"
+          }
+        }
+      ]
+    }
+
+  ]
+}

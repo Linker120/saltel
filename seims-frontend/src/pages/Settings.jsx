@@ -40,12 +40,14 @@ const btnStyle = {
   background: '#0E5E5E',
   color: '#fff',
   border: 'none',
-  borderRadius: 8,
+  borderRadius: 12,
   padding: '10px 20px',
   fontSize: 13,
   fontWeight: 600,
   cursor: 'pointer',
   marginTop: 8,
+  boxShadow: '0 1px 3px 0 rgba(14,94,94,0.25)',
+  transition: 'background 0.15s, box-shadow 0.15s',
 }
 
 export default function Settings() {

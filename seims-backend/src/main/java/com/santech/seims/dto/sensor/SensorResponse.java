@@ -10,4 +10,6 @@ public class SensorResponse {
     private String unit;
     private Long deviceId;
     private String deviceCode;
+    private String deviceStatus;
+    private String deviceType;
 }

@@ -18,6 +18,10 @@ public class SensorMapper {
         if (sensor.getDevice() != null) {
             response.setDeviceId(sensor.getDevice().getId());
             response.setDeviceCode(sensor.getDevice().getDeviceCode());
+            if (sensor.getDevice().getStatus() != null) {
+                response.setDeviceStatus(sensor.getDevice().getStatus().name());
+            }
+            response.setDeviceType(sensor.getDevice().getType());
         }
         return response;
     }
